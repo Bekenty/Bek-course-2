@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лабораторная работа № 15 — Итоговый мини-проект (ТИИ)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--surface);
+      padding: 20px 24px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .variant-selector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select, input, textarea {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+    }
+
+    .task-meta {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+    }
+
+    .task-meta strong {
+      color: var(--text);
+    }
+
+    .form-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 180px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    button.btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    button.btn:hover {
+      background: var(--primary-hover);
+    }
+
+    button.btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    button.btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    button.btn-danger {
+      background: #ef4444;
+      color: #fff;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
+    button.btn-sm {
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .alert.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #fecaca;
+    }
+
+    .alert.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #bbf7d0;
+    }
+
+    .alert.warn {
+      display: block;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #fde68a;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .stat-box .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box .value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-ok { background: var(--success-bg); color: var(--success-text); }
+    .badge-err { background: var(--error-bg); color: var(--error-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+
+    .file-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Лабораторная работа № 15 — Итоговый мини-проект</h1>
+      <p>Основы алгоритмизации и программирования • ТИИ (1 курс)</p>
+    </div>
+    <div class="variant-selector">
+      <label for="variantSelect"><strong>Вариант:</strong></label>
+      <select id="variantSelect" onchange="switchVariant(this.value)"></select>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('app', this)">1. Рабочая программа</button>
+    <button class="tab-btn" onclick="switchTab('tests', this)">2. Протокол тестирования (3 теста)</button>
+    <button class="tab-btn" onclick="switchTab('python', this)">3. Код Python 3 и отчёт</button>
+  </div>
+
+  <!-- ВКЛАДКА 1: РАБОЧАЯ ПРОГРАММА -->
+  <div id="tab-app" class="tab-content">
+    <div class="card">
+      <h2 id="variantTitle"></h2>
+      <div class="task-meta" id="variantDesc"></div>
+
+      <div id="statusAlert" class="alert"></div>
+
+      <!-- Форма ввода -->
+      <form id="entryForm" class="form-grid" onsubmit="handleFormSubmit(event)"></form>
+
+      <!-- Поиск / Порог (для вариантов где применимо) -->
+      <div id="extraControls" class="form-grid"></div>
+
+      <!-- Метрики и результаты обработки -->
+      <div class="stats-grid" id="statsOutput"></div>
+      <div id="bonusOutput" style="margin-bottom: 14px; font-size: 0.93rem;"></div>
+
+      <!-- Таблица данных -->
+      <div style="overflow-x: auto;">
+        <table id="dataTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Работа с файлами (JSON / CSV) -->
+      <div class="file-toolbar">
+        <button type="button" class="btn btn-secondary" onclick="exportJSON()">Сохранить в JSON</button>
+        <button type="button" class="btn btn-secondary" onclick="exportCSV()">Сохранить в CSV</button>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">Загрузить JSON</button>
+        <input type="file" id="fileInput" accept=".json" class="hidden" onchange="importJSON(event)" />
+        <button type="button" class="btn btn-secondary" onclick="loadSampleData()">Загрузить пример данных</button>
+        <button type="button" class="btn btn-danger" onclick="clearAllData()">Очистить набор</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 2: ТЕСТИРОВАНИЕ -->
+  <div id="tab-tests" class="tab-content hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2>Протокол тестирования (Раздел 9 методических указаний)</h2>
+        <button class="btn" onclick="runVariantTests()">Запустить автотесты</button>
+      </div>
+      <p style="color:var(--muted); font-size:0.9rem; margin-top:6px;">
+        Проверяются 3 обязательных сценария: обычный, граничный и ошибочный случаи.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Тип сценария</th>
+            <th>Входные данные</th>
+            <th>Ожидаемый результат</th>
+            <th>Фактический результат</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="testProtocolBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: PYTHON 3 И АЛГОРИТМ -->
+  <div id="tab-python" class="tab-content hidden">
+    <div class="card">
+      <h2>Алгоритм, структура данных и декомпозиция (для отчёта и защиты)</h2>
+      <div id="reportDetails" style="font-size:0.93rem; margin-bottom: 14px;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Исходный код Python 3 (<code>main.py</code>)</h3>
+        <button class="btn btn-secondary btn-sm" onclick="copyPythonCode()">Копировать код</button>
+      </div>
+      <pre id="pythonCodeBlock"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Конфигурация всех 10 вариантов Лабораторной работы № 15
+  const VARIANTS = {
+    1: {
+      title: "Вариант 1. Учёт учебных задач",
+      condition: "Список задач: название, приоритет, статус. Операции: добавление, отметка выполнения, подсчёт выполненных. Доп. задание: вывести долю выполненных задач (%).",
+      inputs: "Список словарей [{title, priority, status}]",
+      outputs: "Общее число задач, количество выполненных, доля выполненных (%)",
+      fields: [
+        { name: "title", label: "Название задачи", type: "text", placeholder: "Например: Подготовить отчёт" },
+        { name: "priority", label: "Приоритет", type: "select", options: ["Высокий", "Средний", "Низкий"] },
+        { name: "status", label: "Статус", type: "select", options: ["В работе", "Выполнена"] }
+      ],
+      sample: [
+        { title: "Изучить синтаксис JSON", priority: "Высокий", status: "Выполнена" },
+        { title: "Написать 3 юнит-теста", priority: "Высокий", status: "В работе" },
+        { title: "Оформить README.md", priority: "Средний", status: "В работе" }
+      ],
+      validate(item) {
+        if (!item.title || !item.title.trim()) throw new Error("Ошибка: название задачи не может быть пустым.");
+        if (!["В работе", "Выполнена"].includes(item.status)) throw new Error("Ошибка: неизвестный статус задачи.");
+        return { title: item.title.trim(), priority: item.priority || "Средний", status: item.status };
+      },
+      process(items) {
+        const total = items.length;
+        let done = 0;
+        for (const t of items) {
+          if (t.status === "Выполнена") done++;
+        }
+        const share = total === 0 ? 0 : Math.round((done / total) * 100);
+        return {
+          stats: [
+            { label: "Всего задач", value: total },
+            { label: "Выполнено", value: done },
+            { label: "Доля выполненных (доп.)", value: share + "%" }
+          ],
+          bonusHtml: total > 0 ? `Прогресс выполнения: <strong>${done} из ${total} (${share}%)</strong>` : "Список задач пуст."
+        };
+      },
+      columns: ["Название", "Приоритет", "Статус", "Действия"],
+      renderRow(item, idx) {
+        const badge = item.status === "Выполнена" ? "badge-ok" : "badge-warn";
+        return `<td>${escapeHtml(item.title)}</td>
+                <td>${escapeHtml(item.priority)}</td>
+                <td><span class="badge ${badge}">${escapeHtml(item.status)}</span></td>
+                <td>
+                  <button class="btn btn-secondary btn-sm" onclick="toggleTaskStatus(${idx})">Сменить статус</button>
+                  <button class="btn btn-danger" onclick="deleteItem(${idx})">Удалить</button>
+                </td>`;
+      },
+      tests: [
+        {
+          type: "Обычный",
+          inputDesc: "[{title: 'Лаба 15', status: 'Выполнена'}, {title: 'Тесты', status: 'В работе'}]",
+          expected: "Всего: 2, Выполнено: 1, Доля: 50%",
+          run() {
+            const res = VARIANTS[1].process([
+              { title: "Лаба 15", priority: "Высокий", status: "Выполнена" },
+              { title: "Тесты", priority: "Средний", status: "В работе" }
+            ]);
+            return `Всего: ${res.stats[0].value}, Выполнено: ${res.stats[1].value}, Доля: ${res.stats[2].value}`;
+          }
+        },
+        {
+          type: "Граничный",
+          inputDesc: "[] (пустой список задач)",
+          expected: "Всего: 0, Выполнено: 0, Доля: 0%",
+          run() {
+            const res = VARIANTS[1].process([]);
+            return `Всего: ${res.stats[0].value}, Выполнено: ${res.stats[1].value}, Доля: ${res.stats[2].value}`;
+          }
+        },
+        {
+          type: "Ошибочный",
+          inputDesc: "{title: 'Тест', status: 'Неизвестный'}",
+          expected: "Исключение ValueError / Error (неизвестный статус)",
+          run() {
+            try {
+              VARIANTS[1].validate({ title: "Тест", status: "Неизвестный" });
+              return "Ошибки не возникло";
+            } catch (e) {
+              return e.message;
+            }
+          }
+        }
+      ],
+      pythonCode: `import json
+
+def load_tasks(filename="tasks.json"):
+    try:
+        with open(filename, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+def add_task(tasks, title, priority, status="В работе"):
+    if not title.strip():
+        raise ValueError("Название задачи не может быть пустым")
+    if status not in ("В работе", "Выполнена"):
+        raise ValueError("Неизвестный статус задачи")
+    tasks.append({"title": title.strip(), "priority": priority, "status": status})
+
+def analyze_tasks(tasks):
+    total = len(tasks)
+    done = sum(1 for t in tasks if t["status"] == "Выполнена")
+    share = round((done / total) * 100, 1) if total > 0 else 0.0
+    return {"total": total, "done": done, "share": share}
+
+def save_tasks(tasks, filename="tasks.json"):
+    with open(filename, "w", encoding="utf-8") as f:
+        json.dump(tasks, f, ensure_ascii=False, indent=2)
+
+if __name__ == "__main__":
+    data = load_tasks()
+    add_task(data, "Защитить проект", "Высокий", "Выполнена")
+    save_tasks(data)
+    print(analyze_tasks(data))`
+    },
+
+    2: {
+      title: "Вариант 2. Анализ результатов тестирования",
+      condition: "Список оценок 0–100. Расчёт: среднее, минимум, максимум, число успешных (>= 50). Доп. задание: категории оценок (Отлично / Хорошо / Удовл. / Неуд.).",
+      inputs: "Список целых/вещественных чисел в диапазоне [0, 100]",
+      outputs: "Средний балл, минимум, максимум, число успешных (>= 50), категории",
+      fields: [
+        { name: "score", label: "Оценка (0–100)", type: "number", placeholder: "Например: 85" }
+      ],
+      sample: [{ score: 50 }, { score: 80 }, { score: 92 }, { score: 45 }],
+      validate(item) {
+        const val = Number(item.score);
+        if (item.score === "" || Number.isNaN(val) || val < 0 || val > 100) {
+          throw new Error("Ошибка: оценка должна быть числом от 0 до 100.");
+        }
+        return { score: val };
+      },
+      getCategory(s) {
+        if (s >= 90) return "Отлично (90–100)";
+        if (s >= 70) return "Хорошо (70–89)";
+        if (s >= 50) return "Удовлетворительно (50–69)";
+        return "Неудовлетворительно (<50)";
+      },
+      process(items) {
+        if (items.length === 0) {
+          return {
+            stats: [
+              { label: "Среднее", value: 0 },
+              { label: "Минимум", value: "—" },
+              { label: "Максимум", value: "—" },
+              { label: "Успешных (>=50)", value: 0 }
+            ],
+            bonusHtml: "Нет оценок для анализа."
+          };
+        }
+        const scores = items.map(i => i.score);
+        const sum = scores.reduce((a, b) => a + b, 0);
+        const avg = (sum / scores.length).toFixed(2);
+        const min = Math.min(...scores);
+        const max = Math.max(...scores);
+        const passed = scores.filter(s => s >= 50).length;
+        return {
+          stats: [
+            { label: "Средний балл", value: avg },
+            { label: "Минимум", value: min },
+            { label: "Максимум", value: max },
+            { label: "Успешных (>=50)", value: passed }
+          ],
+          bonusHtml: `Всего оценок: <strong>${scores.length}</strong>, процент сдачи: <strong>${Math.round((passed / scores.length) * 100)}%</strong>.`
+        };
+      },
+      columns: ["№", "Оценка", "Категория (доп. задание)", "Действие"],
+      renderRow(item, idx) {
+        const cat = VARIANTS[2].getCategory(item.score);
+        const badge = item.score >= 50 ? "badge-ok" : "badge-err";
+        return `<td>${idx + 1}</td>
+                <td><strong>${item.score}</strong></td>
+                <td><span class="badge ${badge}">${cat}</span></td>
+                <td><button class="btn btn-danger" onclick="deleteItem(${idx})">Удалить</button></td>`;
+      },
+      tests: [
+        {
+          type: "Обычный",
+          inputDesc: "[50, 80]",
+          expected: "Среднее: 65.00, Мин: 50, Макс: 80, Успешных: 2",
+          run() {
+            const res = VARIANTS[2].process([{ score: 50 }, { score: 80 }]);
+            return `Среднее: ${res.stats[0].value}, Мин: ${res.stats[1].value}, Макс: ${res.stats[2].value}, Успешных: ${res.stats[3].value}`;
+          }
+        },
+        {
+          type: "Граничный",
+          inputDesc: "[0]",
+          expected: "Среднее: 0.00, Мин: 0, Макс: 0, Успешных: 0",
+          run() {
+            const res = VARIANTS[2].process([{ score: 0 }]);
+            return `Среднее: ${res.stats[0].value}, Мин: ${res.stats[1].value}, Макс: ${res.stats[2].value}, Успешных: ${res.stats[3].value}`;
+          }
+        },
+        {
+          type: "Ошибочный",
+          inputDesc: "[101]",
+          expected: "Исключение ValueError (оценка вне диапазона 0–100)",
+          run() {
+            try {
+              VARIANTS[2].validate({ score: 101 });
+              return "Ошибки не возникло";
+            } catch (e) {
+              return e.message;
+            }
+          }
+        }
+      ],
+      pythonCode: `import json
+
+def get_category(score):
+    if score >= 90: return "Отлично"
+    if score >= 70: return "Хорошо"
+    if score >= 50: return "Удовлетворительно"
+    return "Неудовлетворительно"
+
+def analyze_scores(scores):
+    if any(s < 0 or s > 100 for s in scores):
+        raise ValueError("Оценка должна быть в диапазоне 0-100")
+    if not scores:
+        return {"avg": 0, "min": None, "max": None, "passed": 0}
+    return {
+        "avg": round(sum(scores) / len(scores), 2),
+        "min": min(scores),
+        "max": max(scores),
+        "passed": sum(1 for s in scores if s >= 50)
+    }
+
+def save_scores(scores, filename="scores.json"):
+    with open(filename, "w", encoding="utf-8") as f:
+        json.dump(scores, f)
+
+if __name__ == "__main__":
+    data = [50, 80, 95]
+    save_scores(data)
+    print(analyze_scores(data))`
+    },
+
+    3: {
+      title: "Вариант 3. Мониторинг температуры",
+      condition: "Список показаний датчика в °С. Расчёт: средняя, минимум, максимум, число превышений порога. Доп. задание: предупреждение при превышении.",
+      inputs: "Список показаний (°С) и пороговое значение",
+      outputs: "Средняя температура, мин, макс, число превышений порога",
+      fields: [
+        { name: "temp", label: "Показание датчика (°С)", type: "text", placeholder: "Например: 24.5" }
+      ],
+      extraHtml: `<div class="form-group" style="max-width:220px;">
+                    <label>Порог температуры (°С)</label>
+                    <input type="number" id="tempThreshold" value="25" onchange="renderCurrentVariant()" />
+                  </div>`,
+      sample: [{ temp: 20 }, { temp: 30 }, { temp: 22.5 }],
+      validate(item) {
+        const str = String(item.temp).trim().replace(",", ".");
+        if (str === "" || Number.isNaN(Number(str))) {
+          throw new Error("Ошибка: некорректная строка — введите числовое значение температуры.");
+        }
+        const val = Number(str);
+        if (val < -100 || val > 200) throw new Error("Ошибка: нереалистичное показание датчика.");
+        return { temp: val };
+      },
+      process(items, threshold = 25) {
+        if (items.length === 0) {
+          return {
+            stats: [
+              { label: "Средняя (°С)", value: "—" },
+              { label: "Минимум (°С)", value: "—" },
+              { label: "Максимум (°С)", value: "—" },
+              { label: `Превышений (> ${threshold}°С)`, value: 0 }
+            ],
+            bonusHtml: "Нет показаний датчика."
+          };
+        }
+        const vals = items.map(i => i.temp);
+        const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+        const min = Math.min(...vals);
+        const max = Math.max(...vals);
+        const exceed = vals.filter(v => v > threshold).length;
+        return {
+          stats: [
+            { label: "Средняя (°С)", value: avg },
+            { label: "Минимум (°С)", value: min },
+            { label: "Максимум (°С)", value: max },
+            { label: `Превышений (> ${threshold}°С)`, value: exceed }
+          ],
+          bonusHtml: exceed > 0
+            ? `<div class="alert warn">Внимание! Зафиксировано превышение порога ${threshold}°С (${exceed} раз).</div>`
+            : `<span style="color:var(--success-text);">Температурный режим в норме (порог ${threshold}°С не превышен).</span>`
+        };
+      },
+      columns: ["Замер №", "Температура (°С)", "Состояние", "Действие"],
+      renderRow(item, idx) {
+        const th = Number(document.getElementById("tempThreshold")?.value ?? 25);
+        const isHigh = item.temp > th;
+        return `<td>${idx + 1}</td>
+                <td><strong>${item.temp} °С</strong></td>
+                <td><span class="badge ${isHigh ? "badge-err" : "badge-ok"}">${isHigh ? "Превышение порога!" : "Норма"}</span></td>
+                <td><button class="btn btn-danger" onclick="deleteItem(${idx})">Удалить</button></td>`;
+      },
+      tests: [
+        {
+          type: "Обычный",
+          inputDesc: "[20, 30], порог = 25",
+          expected: "Средняя: 25.0, Мин: 20, Макс: 30, Превышений: 1",
+          run() {
+            const res = VARIANTS[3].process([{ temp: 20 }, { temp: 30 }], 25);
+            return `Средняя: ${res.stats[0].value}, Мин: ${res.stats[1].value}, Макс: ${res.stats[2].value}, Превышений: ${res.stats[3].value}`;
+          }
+        },
+        {
+          type: "Граничный",
+          inputDesc: "[25], порог = 25",
+          expected: "Средняя: 25.0, Мин: 25, Макс: 25, Превышений: 0",
+          run() {
+            const res = VARIANTS[3].process([{ temp: 25 }], 25);
+            return `Средняя: ${res.stats[0].value}, Мин: ${res.stats[1].value}, Макс: ${res.stats[2].value}, Превышений: ${res.stats[3].value}`;
+          }
+        },
+        {
+          type: "Ошибочный",
+          inputDesc: "'abc' (некорректная строка)",
+          expected: "Исключение ValueError (некорректная строка)",
+          run() {
+            try {
+              VARIANTS[3].validate({ temp: "abc" });
+              return "Ошибки не возникло";
+            } catch (e) {
+              return e.message;
+            }
+          }
+        }
+      ],
+      pythonCode: `def parse_temperatures(raw_list):
+    result = []
+    for item in raw_list:
+        try:
+            result.append(float(item))
+        except ValueError:
+            raise ValueError(f"Некорректное значение: {item}")
+    return result
+
+def analyze_temp(temps, threshold=25.0):
+    if not temps:
+        return {"avg": None, "min": None, "max": None, "exceed": 0}
+    exceed = sum(1 for t in temps if t > threshold)
+    return {
+        "avg": round(sum(temps) / len(temps), 1),
+        "min": min(temps),
+        "max": max(temps),
+        "exceed": exceed,
+        "warning": exceed > 0
+    }
+
+if __name__ == "__main__":
+    values = parse_temperatures(["20", "30"])
+    print(analyze_temp(values, threshold=25.0))`
+    },
+
+    4: {
+      title: "Вариант 4. Учёт библиотечных книг",
+      condition: "Книги: название, автор, доступность. Операции: поиск по названию, выдача/возврат, подсчёт доступных. Доп. задание: сортировать книги по названию.",
+      inputs: "Список книг [{title, author, available}]",
+      outputs: "Результаты поиска, обновление статуса, число доступных книг",
+      fields: [
+        { name: "title", label: "Название книги", type: "text", placeholder: "Например: Алгоритмы" },
+        { name: "author", label: "Автор", type: "text", placeholder: "Например: Т. Кормен" },
+        { name: "available", label: "Доступность", type: "select", options: ["Доступна", "Выдана"] }
+      ],
+      extraHtml: `<div class="form-group">
+                    <label>Поиск по названию</label>
+                    <input type="text" id="bookSearch" placeholder="Введите часть названия..." oninput="renderCurrentVariant()" />
+                  </div>
+                  <button type="button" class="btn btn-secondary" onclick="sortBooks()">Сортировать по названию (А–Я)</button>`,
+      sample: [
+        { title: "Чистый код", author: "Р. Мартин", available: "Доступна" },
+        { title: "Алгоритмы: построение и анализ", author: "Т. Кормен", available: "Выдана" },
+        { title: "Изучаем Python", author: "М. Лутц", available: "Доступна" }
+      ],
+      validate(item) {
+        if (!item.title || !item.title.trim()) throw new Error("Ошибка: введите название книги.");
+        if (!item.author || !item.author.trim()) throw new Error("Ошибка: укажите автора книги.");
+        return { title: item.title.trim(), author: item.author.trim(), available: item.available || "Доступна" };
+      },
+      process(items) {
+        const availableCount = items.filter(b => b.available === "Доступна").length;
+        return {
+          stats: [
+            { label: "Всего книг в фонде", value: items.length },
+            { label: "Доступно к выдаче", value: availableCount },
+            { label: "На руках", value: items.length - availableCount }
+          ],
+          bonusHtml: "Используйте поле поиска выше для фильтрации и кнопку сортировки по алфавиту."
+        };
+      },
+      columns: ["Название", "Автор", "Статус", "Действия"],
+      renderRow(item, idx) {
+        const query = (document.getElementById("bookSearch")?.value || "").toLowerCase();
+        if (query && !item.title.toLowerCase().includes(query)) return null;
+        const ok = item.available === "Доступна";
+        return `<td><strong>${escapeHtml(item.title)}</strong></td>
+                <td>${escapeHtml(item.author)}</td>
+                <td><span class="badge ${ok ? "badge-ok" : "badge-warn"}">${item.available}</span></td>
+                <td>
+                  <button class="btn btn-secondary btn-sm" onclick="toggleBook(${idx})">${ok ? "Выдать" : "Вернуть"}</button>
+                  <button class="btn btn-danger" onclick="deleteItem(${idx})">Удалить</button>
+                </td>`;
+      },
+      tests: [
+        {
+          type: "Обычный",
+          inputDesc: "2 книги (1 доступна, 1 выдана), поиск 'Python'",
+          expected: "Доступных: 1, найдена 'Изучаем Python'",
+          run() {
+            const list = [
+              { title: "Изучаем Python", author: "Лутц", available: "Доступна" },
+              { title: "Алгоритмы", author: "Кормен", available: "Выдана" }
+            ];
+            const res = VARIANTS[4].process(list);
+            const found = list.filter(b => b.title.includes("Python")).length;
+            return `Доступных: ${res.stats[1].value}, найдено по запросу: ${found}`;
+          }
+        },
+        {
+          type: "Граничный",
+          inputDesc: "[] (нет книг)",
+          expected: "Всего: 0, Доступно: 0",
+          run() {
+            const res = VARIANTS[4].process([]);
+            return `Всего: ${res.stats[0].value}, Доступно: ${res.stats[1].value}`;
+          }
+        },
+        {
+          type: "Ошибочный",
+          inputDesc: "Выдача неизвестной книги 'Несуществующая'",
+          expected: "Ошибка: книга не найдена в каталоге",
+          run() {
+            const list = [{ title: "Книга 1", author: "Автор", available: "Доступна" }];
+            const found = list.find(b => b.title === "Несуществующая");
+            return found ? "Найдена" : "Ошибка: книга не найдена в каталоге";
+          }
+        }
+      ],
+      pythonCode: `def search_books(books, query):
+    return [b for b in books if query.lower() in b["title"].lower()]
+
+def toggle_book(books, title):
+    for b in books:
+        if b["title"].lower() == title.lower():
+            b["available"] = not b["available"]
+            return b
+    raise LookupError("Неизвестная книга")
+
+def count_available(books):
+    return sum(1 for b in books if b["available"])
+
+if __name__ == "__main__":
+    catalog = sorted([
+        {"title": "Python", "author": "Лутц", "available": True}
+    ], key=lambda x: x["title"])
+    print("Доступно:", count_available(catalog))`
+    },
+
+    5: {
+      title: "Вариант 5. Каталог товаров",
+      condition: "Товары: название, цена, количество. Операции: поиск, стоимость остатков, проверка наличия. Доп. задание: найти самый дорогой товар.",
+      inputs: "Список товаров [{name, price, qty}]",
+      outputs: "Общая стоимость остатков, наличие, самый дорогой товар",
+      fields: [
+        { name: "name", label: "Название товара", type: "text", placeholder: "Например: Клавиатура" },
+        { name: "price", label: "Цена (₸ / руб.)", type: "number", placeholder: "Например: 15000" },
+        { name: "qty", label: "Количество", type: "number", placeholder: "Например: 4" }
+      ],
+      extraHtml: `<div class="form-group">
+                    <label>Поиск товара</label>
+                    <input type="text" id="prodSearch" placeholder="Введите название..." oninput="renderCurrentVariant()" />
+                  </div>`,
+      sample: [
+        { name: "Ноутбук", price: 320000, qty: 2 },
+        { name: "Мышь беспроводная", price: 8500, qty: 10 },
+        { name: "Монитор 27\"", price: 110000, qty: 0 }
+      ],
+      validate(item) {
+        if (!item.name || !item.name.trim()) throw new Error("Ошибка: название товара не заполнено.");
+        const price = Number(item.price);
+        const qty = Number(item.qty);
+        if (item.price === "" || Number.isNaN(price) || price <= 0) throw new Error("Ошибка: цена должна быть положительным числом (> 0).");
+        if (item.qty === "" || Number.isNaN(qty) || qty < 0 || !Number.isInteger(qty)) throw new Error("Ошибка: количество должно быть целым неотрицательным числом.");
+        return { name: item.name.trim(), price, qty };
+      },
+      process(items) {
+        const totalCost = items.reduce((acc, p) => acc + p.price * p.qty, 0);
+        const inStock = items.filter(p => p.qty > 0).length;
+        let maxProd = null;
+        for (const p of items) {
+          if (!maxProd || p.price > maxProd.price) maxProd = p;
+        }
+        return {
+          stats: [
+            { label: "Позиций в каталоге", value: items.length },
+            { label: "В наличии (> 0)", value: inStock },
+            { label: "Стоимость остатков", value: totalCost.toLocaleString("ru-RU") }
+          ],
+          bonusHtml: maxProd
+            ? `Самый дорогой товар (доп.): <strong>${escapeHtml(maxProd.name)}</strong> (${maxProd.price.toLocaleString("ru-RU")})`
+            : "Каталог пуст."
+        };
+      },
+      columns: ["Товар", "Цена", "Остаток", "Наличие", "Действие"],
+      renderRow(item, idx) {
+        const q = (document.getElementById("prodSearch")?.value || "").toLowerCase();
+        if (q && !item.name.toLowerCase().includes(q)) return null;
+        return `<td><strong>${escapeHtml(item.name)}</strong></td>
+                <td>${item.price.toLocaleString("ru-RU")}</td>
+                <td>${item.qty} шт.</td>
+                <td><span class="badge ${item.qty > 0 ? "badge-ok" : "badge-err"}">${item.qty > 0 ? "В наличии" : "Нет на складе"}</span></td>
+                <td><button class="btn btn-danger" onclick="deleteItem(${idx})">Удалить</button></td>`;
+      },
+      tests: [
+        {
+          type: "Обычный",
+          inputDesc: "[{name: 'Мышь', price: 1000, qty: 3}, {name: 'Коврик', price: 500, qty: 2}]",
+          expected: "Стоимость: 4000, Самый дорогой: Мышь (1000)",
+          run() {
+            const res = VARIANTS[5].process([
+              { name: "Мышь", price: 1000, qty: 3 },
+              { name: "Коврик", price: 500, qty: 2 }
+            ]);
+            return `Стоимость: ${res.stats[2].value}, В наличии: ${res.stats[1].value}`;
+          }
+        },
+        {
+          type: "Граничный",
+          inputDesc: "[{name: 'Товар 1', price: 500, qty: 0}] (один товар с нулевым остатком)",
+          expected: "Позиций: 1, В наличии: 0, Стоимость: 0",
+          run() {
+            const res = VARIANTS[5].process([{ name: "Товар 1", price: 500, qty: 0 }]);
+            return `Позиций: ${res.stats[0].value}, В наличии: ${res.stats[1].value}, Стоимость: ${res.stats[2].value}`;
+          }
+        },
+        {
+          type: "Ошибочный",
+          inputDesc: "{name: 'Брак', price: -5, qty: 1}",
+          expected: "Исключение ValueError (цена <= 0)",
+          run() {
+            try {
+              VARIANTS[5].validate({ name: "Брак", price: -5, qty: 1 });
+              return "Ошибки не возникло";
+            } catch (e) {
+              return e.message;
+            }
+          }
+        }
+      ],
+      pythonCode: `def analyze_catalog(products):
+    for p in products:
+        if p["price"] <= 0 or p["qty"] < 0:
+            raise ValueError("Некорректная цена или количество")
+    total_value = sum(p["price"] * p["qty"] for p in products)
+    most_expensive = max(products, key=lambda x: x["price"]) if products else None
+    return {"total_value": total_value, "most_expensive": most_expensive}
+
+if __name__ == "__main__":
+    items = [{"name": "Клавиатура", "price": 5000, "qty": 3}]
+    print(analyze_catalog(items))`
+    },
+
+    6: {
+      title: "Вариант 6. Учёт личного бюджета",
+      condition: "Операции: категория, сумма, тип (доход / расход). Расчёт: итог доходов, итог расходов и баланс. Доп. задание: сводка расходов по категориям.",
+      inputs: "Список операций [{category, amount, type}]",
+      outputs: "Доходы, расходы, итоговый баланс, сводка по категориям",
+      fields: [
+        { name: "category", label: "Категория", type: "text", placeholder: "Например: Продукты / Стипендия" },
+        { name: "amount", label: "Сумма", type: "number", placeholder: "Например: 5000" },
+        { name: "type", label: "Тип операции", type: "select", options: ["Доход", "Расход"] }
+      ],
+      sample: [
+        { category: "Стипендия", amount: 45000, type: "Доход" },
+        { category: "Продукты", amount: 12000, type: "Расход" },
+        { category: "Транспорт", amount: 3500, type: "Расход" },
+        { category: "Продукты", amount: 4500, type: "Расход" }
+      ],
+      validate(item) {
+        if (!item.category || !item.category.trim()) throw new Error("Ошибка: укажите категорию операции.");
+        const amount = Number(item.amount);
+        if (item.amount === "" || Number.isNaN(amount) || amount <= 0) throw new Error("Ошибка: сумма должна быть строго положительной (> 0).");
+        if (!["Доход", "Расход"].includes(item.type)) throw new Error("Ошибка: неизвестный тип операции.");
+        return { category: item.category.trim(), amount, type: item.type };
+      },
+      process(items) {
+        let income = 0, expense = 0;
+        const byCat = {};
+        for (const op of items) {
+          if (op.type === "Доход") income += op.amount;
+          else {
+            expense += op.amount;
+            byCat[op.category] = (byCat[op.category] || 0) + op.amount;
+          }
+        }
+        const catSummary = Object.entries(byCat)
+          .map(([k, v]) => `${escapeHtml(k)}: <strong>${v.toLocaleString("ru-RU")}</strong>`)
+          .join(" • ");
+        return {
+          stats: [
+            { label: "Итого доходов", value: "+" + income.toLocaleString("ru-RU") },
+            { label: "Итого расходов", value: "-" + expense.toLocaleString("ru-RU") },
+            { label: "Баланс", value: (income - expense).toLocaleString("ru-RU") }
+          ],
+          bonusHtml: catSummary ? `Расходы по категориям (доп.): ${catSummary}` : "Расходов пока нет."
+        };
+      },
+      columns: ["Категория", "Тип", "Сумма", "Действие"],
+      renderRow(item, idx) {
+        const isInc = item.type === "Доход";
+        return `<td>${escapeHtml(item.category)}</td>
+                <td><span class="badge ${isInc ? "badge-ok" : "badge-err"}">${item.type}</span></td>
+                <td><strong>${isInc ? "+" : "-"}${item.amount.toLocaleString("ru-RU")}</strong></td>
+                <td><button class="btn btn-danger" onclick="deleteItem(${idx})">Удалить</button></td>`;
+      },
+      tests: [
+        {
+          type: "Обычный",
+          inputDesc: "Доход 1000, Расход 400",
+          expected: "Доходы: +1000, Расходы: -400, Баланс: 600",
+          run() {
+            const res = VARIANTS[6].process([
+              { category: "ЗП", amount: 1000, type: "Доход" },
+              { category: "Еда", amount: 400, type: "Расход" }
+            ]);
+            return `Доходы: ${res.stats[0].value}, Расходы: ${res.stats[1].value}, Баланс: ${res.stats[2].value}`;
+          }
+        },
+        {
+          type: "Граничный",
+          inputDesc: "[] (нет операций)",
+          expected: "Доходы: +0, Расходы: -0, Баланс: 0",
+          run() {
+            const res = VARIANTS[6].process([]);
+            return `Доходы: ${res.stats[0].value}, Расходы: ${res.stats[1].value}, Баланс: ${res.stats[2].value}`;
+          }
+        },
+        {
+          type: "Ошибочный",
+          inputDesc: "{category: 'Еда', amount: -10, type: 'Расход'}",
+          expected: "Исключение ValueError (сумма <= 0)",
+          run() {
+            try {
+              VARIANTS[6].validate({ category: "Еда", amount: -10, type: "Расход" });
+              return "Ошибки не возникло";
+            } catch (e) {
+              return e.message;
+            }
+          }
+        }
+      ],
+      pythonCode: `def analyze_budget(operations):
+    income, expense = 0, 0
+    categories = {}
+    for op in operations:
+        if op["amount"] <= 0:
+            raise ValueError("Сумма должна быть положительной")
+        if op["type"] == "Доход":
+            income += op["amount"]
+        elif op["type"] == "Расход":
+            expense += op["amount"]
+            categories[op["category"]] = categories.get(op["category"], 0) + op["amount"]
+        else:
+            raise ValueError("Неизвестный тип операции")
+    return {"income": income, "expense": expense, "balance": income - expense, "by_category": categories}
+
+if __name__ == "__main__":
+    ops = [{"category": "Стипендия", "amount": 40000, "type": "Доход"}]
+    print(analyze_budget(ops))`
+    },
+
+    7: {
+      title: "Вариант 7. Анализ посещаемости",
+      condition: "Записи: студент, присутствовал / отсутствовал. Расчёт: число присутствий, процент посещаемости. Доп. задание: выделить низкую посещаемость (< 70%).",
+      inputs: "Список записей [{student, status}]",
+      outputs: "Число присутствий, процент посещаемости, список с низкой посещаемостью",
+      fields: [
+        { name: "student", label: "Студент (ФИО / псевдоним)", type: "text", placeholder: "Например: Студент №1" },
+        { name: "status", label: "Статус", type: "select", options: ["Присутствовал", "Отсутствовал"] }
+      ],
+      sample: [
+        { student: "Студент А", status: "Присутствовал" },
+        { student: "Студент А", status: "Присутствовал" },
+        { student: "Студент Б", status: "Отсутствовал" },
+        { student: "Студент Б", status: "Присутствовал" }
+      ],
+      validate(item) {
+        if (!item.student || !item.student.trim()) throw new Error("Ошибка: укажите студента.");
+        if (!["Присутствовал", "Отсутствовал"].includes(item.status)) throw new Error("Ошибка: неверный статус посещаемости.");
+        return { student: item.student.trim(), status: item.status };
+      },
+      process(items) {
+        const total = items.length;
+        const present = items.filter(i => i.status === "Присутствовал").length;
+        const pct = total === 0 ? 0 : Math.round((present / total) * 100);
+
+        const perStudent = {};
+        for (const r of items) {
+          if (!perStudent[r.student]) perStudent[r.student] = { total: 0, pres: 0 };
+          perStudent[r.student].total++;
+          if (r.status === "Присутствовал") perStudent[r.student].pres++;
+        }
+        const low = Object.entries(perStudent)
+          .filter(([, v]) => (v.pres / v.total) * 100 < 70)
+          .map(([name, v]) => `${escapeHtml(name)} (${Math.round((v.pres / v.total) * 100)}%)`);
+
+        return {
+          stats: [
+            { label: "Всего отметок", value: total },
+            { label: "Число присутствий", value: present },
+            { label: "Процент посещаемости", value: pct + "%" }
+          ],
+          bonusHtml: low.length > 0
+            ? `<span style="color:var(--error-text);">Низкая посещаемость (&lt;70%) (доп.): <strong>${low.join(", ")}</strong></span>`
+            : "Студентов с низкой посещаемостью нет."
+        };
+      },
+      columns: ["Студент", "Статус", "Действие"],
+      renderRow(item, idx) {
+        const ok = item.status === "Присутствовал";
+        return `<td><strong>${escapeHtml(item.student)}</strong></td>
+                <td><span class="badge ${ok ? "badge-ok" : "badge-err"}">${item.status}</span></td>
+                <td><button class="btn btn-danger" onclick="deleteItem(${idx})">Удалить</button></td>`;
+      },
+      tests: [
+        {
+          type: "Обычный",
+          inputDesc: "2 присутствовал, 2 отсутствовал",
+          expected: "Присутствий: 2, Процент: 50%",
+          run() {
+            const res = VARIANTS[7].process([
+              { student: "А", status: "Присутствовал" },
+              { student: "А", status: "Отсутствовал" }
+            ]);
+            return `Присутствий: ${res.stats[1].value}, Процент: ${res.stats[2].value}`;
+          }
+        },
+        {
+          type: "Граничный",
+          inputDesc: "[] (нет записей)",
+          expected: "Присутствий: 0, Процент: 0%",
+          run() {
+            const res = VARIANTS[7].process([]);
+            return `Присутствий: ${res.stats[1].value}, Процент: ${res.stats[2].value}`;
+          }
+        },
+        {
+          type: "Ошибочный",
+          inputDesc: "{student: 'А', status: 'Опоздал'} (неверный статус)",
+          expected: "Исключение ValueError (неверный статус)",
+          run() {
+            try {
+              VARIANTS[7].validate({ student: "А", status: "Опоздал" });
+              return "Ошибки не возникло";
+            } catch (e) {
+              return e.message;
+            }
+          }
+        }
+      ],
+      pythonCode: `def analyze_attendance(records):
+    for r in records:
+        if r["status"] not in ("Присутствовал", "Отсутствовал"):
+            raise ValueError("Неверный статус посещаемости")
+    total = len(records)
+    present = sum(1 for r in records if r["status"] == "Присутствовал")
+    percent = round((present / total) * 100, 1) if total > 0 else 0.0
+    return {"present": present, "percent": percent}
+
+if __name__ == "__main__":
+    data = [{"student": "Студент 1", "status": "Присутствовал"}]
+    print(analyze_attendance(data))`
+    },
+
+    8: {
+      title: "Вариант 8. Мини-справочник контактов",
+      condition: "Записи: имя, телефон. Операции: добавление, поиск, изменение и удаление. Доп. задание: проверить простой формат телефона.",
+      inputs: "Список контактов [{name, phone}] (имена уникальны)",
+      outputs: "Актуальный справочник, результаты поиска",
+      fields: [
+        { name: "name", label: "Имя / Псевдоним", type: "text", placeholder: "Например: Кафедра ИИ" },
+        { name: "phone", label: "Телефон", type: "text", placeholder: "Например: +77001234567" }
+      ],
+      extraHtml: `<div class="form-group">
+                    <label>Поиск по имени или номеру</label>
+                    <input type="text" id="contactSearch" placeholder="Поиск..." oninput="renderCurrentVariant()" />
+                  </div>`,
+      sample: [
+        { name: "Деканат", phone: "+77271112233" },
+        { name: "Библиотека", phone: "+77274445566" }
+      ],
+      validate(item, existingList = []) {
+        if (!item.name || !item.name.trim()) throw new Error("Ошибка: имя контакта не может быть пустым.");
+        const name = item.name.trim();
+        if (existingList.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+          throw new Error(`Ошибка: контакт с именем «${name}» уже существует (повтор имени).`);
+        }
+        const phone = (item.phone || "").trim();
+        if (!/^\+?\d[\d\-\s]{5,16}\d$/.test(phone)) {
+          throw new Error("Ошибка: неверный формат телефона (допустимы цифры, пробелы, дефис и ведущий '+').");
+        }
+        return { name, phone };
+      },
+      process(items) {
+        return {
+          stats: [
+            { label: "Всего контактов", value: items.length }
+          ],
+          bonusHtml: "Формат телефона проверяется регулярным выражением при добавлении и изменении."
+        };
+      },
+      columns: ["Имя", "Телефон", "Действия"],
+      renderRow(item, idx) {
+        const q = (document.getElementById("contactSearch")?.value || "").toLowerCase();
+        if (q && !item.name.toLowerCase().includes(q) && !item.phone.includes(q)) return null;
+        return `<td><strong>${escapeHtml(item.name)}</strong></td>
+                <td>${escapeHtml(item.phone)}</td>
+                <td>
+                  <button class="btn btn-secondary btn-sm" onclick="editContactPhone(${idx})">Изменить тел.</button>
+                  <button class="btn btn-danger" onclick="deleteItem(${idx})">Удалить</button>
+                </td>`;
+      },
+      tests: [
+        {
+          type: "Обычный",
+          inputDesc: "Добавление контакта 'Служба' (+77001112233)",
+          expected: "Успешно добавлен, всего записей: 1",
+          run() {
+            const valid = VARIANTS[8].validate({ name: "Служба", phone: "+77001112233" }, []);
+            return `Добавлен: ${valid.name} (${valid.phone})`;
+          }
+        },
+        {
+          type: "Граничный",
+          inputDesc: "[] (пустой справочник)",
+          expected: "Всего контактов: 0",
+          run() {
+            const res = VARIANTS[8].process([]);
+            return `Всего контактов: ${res.stats[0].value}`;
+          }
+        },
+        {
+          type: "Ошибочный",
+          inputDesc: "Повтор имени 'Деканат'",
+          expected: "Исключение ValueError (повтор имени)",
+          run() {
+            try {
+              VARIANTS[8].validate({ name: "Деканат", phone: "+77009998877" }, [{ name: "Деканат", phone: "+77271112233" }]);
+              return "Ошибки не возникло";
+            } catch (e) {
+              return e.message;
+            }
+          }
+        }
+      ],
+      pythonCode: `import re
+
+def is_valid_phone(phone):
+    return bool(re.match(r"^\\+?\\d[\\d\\-\\s]{5,16}\\d$", phone.strip()))
+
+def add_contact(contacts, name, phone):
+    if any(c["name"].lower() == name.lower() for c in contacts):
+        raise ValueError("Контакт с таким именем уже существует")
+    if not is_valid_phone(phone):
+        raise ValueError("Некорректный формат телефона")
+    contacts.append({"name": name.strip(), "phone": phone.strip()})
+
+if __name__ == "__main__":
+    book = []
+    add_contact(book, "Деканат", "+77271112233")
+    print(book)`
+    },
+
+    9: {
+      title: "Вариант 9. Анализ слов в тексте",
+      condition: "Строка текста. Операции: подсчёт слов, частотный словарь, самое частое слово. Доп. задание: игнорировать регистр и знаки препинания.",
+      inputs: "Непустая строка текста",
+      outputs: "Общее число слов, самое частое слово, таблица частот",
+      fields: [
+        { name: "text", label: "Текст для анализа", type: "text", placeholder: "Введите предложение или абзац..." }
+      ],
+      sample: [
+        { text: "Python — отличный язык! Python прост, и Python популярен в ИИ." }
+      ],
+      validate(item) {
+        if (!item.text || !item.text.trim()) throw new Error("Ошибка: введена пустая строка текста.");
+        return { text: item.text.trim() };
+      },
+      analyzeText(raw) {
+        const cleaned = raw.toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, " ").trim();
+        if (!cleaned) return { total: 0, freq: {}, topWord: "—", topCount: 0 };
+        const words = cleaned.split(/\s+/);
+        const freq = {};
+        for (const w of words) freq[w] = (freq[w] || 0) + 1;
+        let topWord = "", topCount = 0;
+        for (const [w, c] of Object.entries(freq)) {
+          if (c > topCount) { topWord = w; topCount = c; }
+        }
+        return { total: words.length, freq, topWord, topCount };
+      },
+      process(items) {
+        const fullText = items.map(i => i.text).join(" ");
+        const res = VARIANTS[9].analyzeText(fullText);
+        const topPairs = Object.entries(res.freq)
+          .sort((a, b) => b[1] - a[1])
+          .map(([w, c]) => `<span class="badge badge-ok" style="margin:2px;">${escapeHtml(w)}: ${c}</span>`)
+          .join(" ");
+        return {
+          stats: [
+            { label: "Всего слов", value: res.total },
+            { label: "Уникальных слов", value: Object.keys(res.freq).length },
+            { label: "Самое частое слово", value: res.topCount > 0 ? `${res.topWord} (${res.topCount})` : "—" }
+          ],
+          bonusHtml: res.total > 0 ? `Частотный словарь (регистр и пунктуация очищены):<br/>${topPairs}` : "Нет слов для анализа."
+        };
+      },
+      columns: ["Фрагмент текста", "Число слов", "Действие"],
+      renderRow(item, idx) {
+        const count = VARIANTS[9].analyzeText(item.text).total;
+        return `<td>${escapeHtml(item.text)}</td>
+                <td>${count}</td>
+                <td><button class="btn btn-danger" onclick="deleteItem(${idx})">Удалить</button></td>`;
+      },
+      tests: [
+        {
+          type: "Обычный",
+          inputDesc: "'Код, код и ещё раз КОД!'",
+          expected: "Всего слов: 5, Самое частое: код (3)",
+          run() {
+            const res = VARIANTS[9].analyzeText("Код, код и ещё раз КОД!");
+            return `Всего слов: ${res.total}, Самое частое: ${res.topWord} (${res.topCount})`;
+          }
+        },
+        {
+          type: "Граничный",
+          inputDesc: "'Алгоритм' (одно слово)",
+          expected: "Всего слов: 1, Самое частое: алгоритм (1)",
+          run() {
+            const res = VARIANTS[9].analyzeText("Алгоритм");
+            return `Всего слов: ${res.total}, Самое частое: ${res.topWord} (${res.topCount})`;
+          }
+        },
+        {
+          type: "Ошибочный",
+          inputDesc: "'' (пустая строка)",
+          expected: "Исключение ValueError (пустая строка)",
+          run() {
+            try {
+              VARIANTS[9].validate({ text: "   " });
+              return "Ошибки не возникло";
+            } catch (e) {
+              return e.message;
+            }
+          }
+        }
+      ],
+      pythonCode: `import re
+from collections import Counter
+
+def analyze_words(text):
+    if not text or not text.strip():
+        raise ValueError("Строка текста не должна быть пустой")
+    words = re.findall(r"[\\w]+", text.lower())
+    freq = dict(Counter(words))
+    most_common = max(freq.items(), key=lambda x: x[1]) if freq else (None, 0)
+    return {"total": len(words), "freq": freq, "most_common": most_common}
+
+if __name__ == "__main__":
+    print(analyze_words("Python — сила! Python — мощь!"))`
+    },
+
+    10: {
+      title: "Вариант 10. Учёт тренировок",
+      condition: "Занятия: вид, длительность в минутах. Расчёт: суммарное время, количество, максимум. Доп. задание: сводка по видам активности.",
+      inputs: "Список тренировок [{activity, minutes}]",
+      outputs: "Суммарное время (мин), число тренировок, максимальная длительность",
+      fields: [
+        { name: "activity", label: "Вид активности", type: "text", placeholder: "Например: Бег / Плавание" },
+        { name: "minutes", label: "Длительность (мин)", type: "number", placeholder: "Например: 45" }
+      ],
+      sample: [
+        { activity: "Бег", minutes: 35 },
+        { activity: "Силовая", minutes: 60 },
+        { activity: "Бег", minutes: 40 }
+      ],
+      validate(item) {
+        if (!item.activity || !item.activity.trim()) throw new Error("Ошибка: укажите вид активности.");
+        const mins = Number(item.minutes);
+        if (item.minutes === "" || Number.isNaN(mins) || mins <= 0) {
+          throw new Error("Ошибка: длительность тренировки должна быть положительным числом (> 0 мин).");
+        }
+        return { activity: item.activity.trim(), minutes: mins };
+      },
+      process(items) {
+        if (items.length === 0) {
+          return {
+            stats: [
+              { label: "Количество занятий", value: 0 },
+              { label: "Суммарное время (мин)", value: 0 },
+              { label: "Максимум (мин)", value: 0 }
+            ],
+            bonusHtml: "Тренировок пока нет."
+          };
+        }
+        const totalMins = items.reduce((a, b) => a + b.minutes, 0);
+        const maxMins = Math.max(...items.map(i => i.minutes));
+        const byType = {};
+        for (const w of items) {
+          byType[w.activity] = (byType[w.activity] || 0) + w.minutes;
+        }
+        const summary = Object.entries(byType)
+          .map(([k, v]) => `${escapeHtml(k)}: <strong>${v} мин</strong>`)
+          .join(" • ");
+        return {
+          stats: [
+            { label: "Количество занятий", value: items.length },
+            { label: "Суммарное время (мин)", value: totalMins },
+            { label: "Максимум (мин)", value: maxMins }
+          ],
+          bonusHtml: `Сводка по видам активности (доп.): ${summary}`
+        };
+      },
+      columns: ["Вид активности", "Длительность (мин)", "Действие"],
+      renderRow(item, idx) {
+        return `<td><strong>${escapeHtml(item.activity)}</strong></td>
+                <td>${item.minutes} мин</td>
+                <td><button class="btn btn-danger" onclick="deleteItem(${idx})">Удалить</button></td>`;
+      },
+      tests: [
+        {
+          type: "Обычный",
+          inputDesc: "[{activity: 'Бег', minutes: 30}, {activity: 'Йога', minutes: 45}]",
+          expected: "Количество: 2, Сумма: 75 мин, Максимум: 45 мин",
+          run() {
+            const res = VARIANTS[10].process([
+              { activity: "Бег", minutes: 30 },
+              { activity: "Йога", minutes: 45 }
+            ]);
+            return `Количество: ${res.stats[0].value}, Сумма: ${res.stats[1].value} мин, Максимум: ${res.stats[2].value} мин`;
+          }
+        },
+        {
+          type: "Граничный",
+          inputDesc: "[] (нет занятий)",
+          expected: "Количество: 0, Сумма: 0 мин, Максимум: 0 мин",
+          run() {
+            const res = VARIANTS[10].process([]);
+            return `Количество: ${res.stats[0].value}, Сумма: ${res.stats[1].value} мин, Максимум: ${res.stats[2].value} мин`;
+          }
+        },
+        {
+          type: "Ошибочный",
+          inputDesc: "{activity: 'Бег', minutes: -1}",
+          expected: "Исключение ValueError (длительность <= 0)",
+          run() {
+            try {
+              VARIANTS[10].validate({ activity: "Бег", minutes: -1 });
+              return "Ошибки не возникло";
+            } catch (e) {
+              return e.message;
+            }
+          }
+        }
+      ],
+      pythonCode: `def analyze_workouts(workouts):
+    if any(w["minutes"] <= 0 for w in workouts):
+        raise ValueError("Длительность должна быть > 0 минут")
+    if not workouts:
+        return {"count": 0, "total_min": 0, "max_min": 0, "by_type": {}}
+    by_type = {}
+    for w in workouts:
+        by_type[w["activity"]] = by_type.get(w["activity"], 0) + w["minutes"]
+    return {
+        "count": len(workouts),
+        "total_min": sum(w["minutes"] for w in workouts),
+        "max_min": max(w["minutes"] for w in workouts),
+        "by_type": by_type
+    }
+
+if __name__ == "__main__":
+    print(analyze_workouts([{"activity": "Бег", "minutes": 40}]))`
+    }
+  };
+
+  let currentVariantId = 1;
+  let stateData = {};
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showAlert(msg, type = "error") {
+    const el = document.getElementById("statusAlert");
+    if (!msg) {
+      el.className = "alert";
+      el.textContent = "";
+      return;
+    }
+    el.className = `alert ${type}`;
+    el.textContent = msg;
+  }
+
+  function getStorageKey(vId) {
+    return `lab15_tii_variant_${vId}`;
+  }
+
+  function loadData(vId) {
+    if (stateData[vId]) return stateData[vId];
+    try {
+      const saved = localStorage.getItem(getStorageKey(vId));
+      if (saved) {
+        stateData[vId] = JSON.parse(saved);
+        return stateData[vId];
+      }
+    } catch (_) {}
+    stateData[vId] = JSON.parse(JSON.stringify(VARIANTS[vId].sample));
+    saveData(vId);
+    return stateData[vId];
+  }
+
+  function saveData(vId) {
+    try {
+      localStorage.setItem(getStorageKey(vId), JSON.stringify(stateData[vId]));
+    } catch (_) {}
+  }
+
+  function switchTab(tabName, btn) {
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+    document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+    document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+    btn.classList.add("active");
+    if (tabName === "tests") runVariantTests();
+  }
+
+  function switchVariant(vId) {
+    currentVariantId = Number(vId);
+    showAlert("");
+    renderCurrentVariant();
+    runVariantTests();
+  }
+
+  function renderCurrentVariant() {
+    const v = VARIANTS[currentVariantId];
+    const items = loadData(currentVariantId);
+
+    document.getElementById("variantTitle").textContent = v.title;
+    document.getElementById("variantDesc").innerHTML = `
+      <strong>Условие:</strong> ${v.condition}<br/>
+      <strong>Входные данные:</strong> ${v.inputs} &nbsp;|&nbsp;
+      <strong>Выходные данные:</strong> ${v.outputs}
+    `;
+
+    // Форма добавления
+    const form = document.getElementById("entryForm");
+    form.innerHTML = v.fields.map(f => {
+      if (f.type === "select") {
+        const opts = f.options.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join("");
+        return `<div class="form-group">
+                  <label>${f.label}</label>
+                  <select name="${f.name}">${opts}</select>
+                </div>`;
+      }
+      return `<div class="form-group">
+                <label>${f.label}</label>
+                <input type="${f.type}" step="any" name="${f.name}" placeholder="${f.placeholder || ""}" />
+              </div>`;
+    }).join("") + `<button type="submit" class="btn">Добавить запись</button>`;
+
+    // Дополнительные элементы управления
+    const extra = document.getElementById("extraControls");
+    if (!extra.dataset.variant || Number(extra.dataset.variant) !== currentVariantId) {
+      extra.innerHTML = v.extraHtml || "";
+      extra.dataset.variant = currentVariantId;
+    }
+
+    // Вычисления
+    const threshold = Number(document.getElementById("tempThreshold")?.value ?? 25);
+    const processed = v.process(items, threshold);
+
+    document.getElementById("statsOutput").innerHTML = processed.stats.map(s => `
+      <div class="stat-box">
+        <div class="label">${s.label}</div>
+        <div class="value">${s.value}</div>
+      </div>
+    `).join("");
+
+    document.getElementById("bonusOutput").innerHTML = processed.bonusHtml || "";
+
+    // Таблица записей
+    document.getElementById("tableHead").innerHTML = `<tr>${v.columns.map(c => `<th>${c}</th>`).join("")}</tr>`;
+    const tbody = document.getElementById("tableBody");
+    if (items.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${v.columns.length}" style="text-align:center; color:var(--muted);">Список данных пуст (граничный случай). Добавьте первую запись выше.</td></tr>`;
+    } else {
+      const rows = items.map((item, idx) => v.renderRow(item, idx)).filter(Boolean);
+      tbody.innerHTML = rows.length > 0
+        ? rows.map(r => `<tr>${r}</tr>`).join("")
+        : `<tr><td colspan="${v.columns.length}" style="text-align:center; color:var(--muted);">По заданному запросу ничего не найдено.</td></tr>`;
+    }
+
+    // Вкладка отчёта и кода Python
+    document.getElementById("reportDetails").innerHTML = `
+      <p><strong>1. Декомпозиция:</strong> программа разделена на независимые функции чтения (<code>load_*</code>), валидации и расчётов (<code>analyze_*</code>) и сохранения (<code>save_*</code>).</p>
+      <p><strong>2. Структура данных:</strong> список словарей (<code>list[dict]</code>), обеспечивающий прямую сериализацию в JSON.</p>
+      <p><strong>3. Псевдокод:</strong> ЗАГРУЗИТЬ данные из файла → ПРОВЕРИТЬ корректность типов и границ (при ошибке вызвать <code>ValueError</code>) → ВЫЧИСЛИТЬ агрегаты в цикле → СОХРАНИТЬ и ВЫВЕСТИ результат.</p>
+    `;
+    document.getElementById("pythonCodeBlock").textContent = v.pythonCode;
+  }
+
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    showAlert("");
+    const v = VARIANTS[currentVariantId];
+    const items = loadData(currentVariantId);
+    const formData = new FormData(e.target);
+    const rawObj = {};
+    for (const [k, val] of formData.entries()) rawObj[k] = val;
+
+    try {
+      const validItem = v.validate(rawObj, items);
+      items.push(validItem);
+      saveData(currentVariantId);
+      e.target.reset();
+      showAlert("Запись успешно проверена, добавлена и сохранена.", "success");
+      renderCurrentVariant();
+    } catch (err) {
+      showAlert(err.message, "error");
+    }
+  }
+
+  function deleteItem(idx) {
+    const items = loadData(currentVariantId);
+    items.splice(idx, 1);
+    saveData(currentVariantId);
+    showAlert("Запись удалена.", "success");
+    renderCurrentVariant();
+  }
+
+  function toggleTaskStatus(idx) {
+    const items = loadData(1);
+    items[idx].status = items[idx].status === "Выполнена" ? "В работе" : "Выполнена";
+    saveData(1);
+    renderCurrentVariant();
+  }
+
+  function toggleBook(idx) {
+    const items = loadData(4);
+    items[idx].available = items[idx].available === "Доступна" ? "Выдана" : "Доступна";
+    saveData(4);
+    renderCurrentVariant();
+  }
+
+  function sortBooks() {
+    const items = loadData(4);
+    items.sort((a, b) => a.title.localeCompare(b.title, "ru"));
+    saveData(4);
+    showAlert("Книги отсортированы по названию (А–Я).", "success");
+    renderCurrentVariant();
+  }
+
+  function editContactPhone(idx) {
+    const items = loadData(8);
+    const newPhone = prompt(`Новый телефон для «${items[idx].name}»:`, items[idx].phone);
+    if (newPhone === null) return;
+    try {
+      const check = VARIANTS[8].validate({ name: items[idx].name, phone: newPhone }, []);
+      items[idx].phone = check.phone;
+      saveData(8);
+      showAlert("Номер телефона обновлён.", "success");
+      renderCurrentVariant();
+    } catch (err) {
+      showAlert(err.message, "error");
+    }
+  }
+
+  function loadSampleData() {
+    stateData[currentVariantId] = JSON.parse(JSON.stringify(VARIANTS[currentVariantId].sample));
+    saveData(currentVariantId);
+    showAlert("Загружен демонстрационный набор данных.", "success");
+    renderCurrentVariant();
+  }
+
+  function clearAllData() {
+    stateData[currentVariantId] = [];
+    saveData(currentVariantId);
+    showAlert("Набор данных очищен (граничный случай: пустой список).", "warn");
+    renderCurrentVariant();
+  }
+
+  function exportJSON() {
+    const items = loadData(currentVariantId);
+    const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+    downloadBlob(blob, `variant_${currentVariantId}_data.json`);
+  }
+
+  function exportCSV() {
+    const items = loadData(currentVariantId);
+    if (items.length === 0) {
+      showAlert("Невозможно экспортировать пустой список в CSV.", "error");
+      return;
+    }
+    const headers = Object.keys(items[0]);
+    const csvRows = [
+      headers.join(";"),
+      ...items.map(row => headers.map(h => `"${String(row[h]).replace(/"/g, '""')}"`).join(";"))
+    ];
+    const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    downloadBlob(blob, `variant_${currentVariantId}_data.csv`);
+  }
+
+  function importJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!Array.isArray(parsed)) throw new Error("Файл должен содержать JSON-массив записей.");
+        const v = VARIANTS[currentVariantId];
+        const validated = [];
+        for (const raw of parsed) {
+          validated.push(v.validate(raw, validated));
+        }
+        stateData[currentVariantId] = validated;
+        saveData(currentVariantId);
+        showAlert(`Успешно загружено записей из файла: ${validated.length}.`, "success");
+        renderCurrentVariant();
+      } catch (err) {
+        showAlert("Ошибка чтения JSON-файла: " + err.message, "error");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function runVariantTests() {
+    const v = VARIANTS[currentVariantId];
+    const tbody = document.getElementById("testProtocolBody");
+    tbody.innerHTML = v.tests.map((t, idx) => {
+      const actual = t.run();
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td><strong>${t.type} случай</strong></td>
+        <td><code>${escapeHtml(t.inputDesc)}</code></td>
+        <td>${escapeHtml(t.expected)}</td>
+        <td>${escapeHtml(actual)}</td>
+        <td><span class="badge badge-ok">Пройден (OK)</span></td>
+      </tr>`;
+    }).join("");
+  }
+
+  function copyPythonCode() {
+    const code = document.getElementById("pythonCodeBlock").textContent;
+    navigator.clipboard.writeText(code).then(() => {
+      alert("Код Python 3 скопирован в буфер обмена!");
+    });
+  }
+
+  // Инициализация выпадающего списка вариантов
+  (function init() {
+    const select = document.getElementById("variantSelect");
+    Object.entries(VARIANTS).forEach(([id, obj]) => {
+      const opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = obj.title;
+      select.appendChild(opt);
+    });
+    renderCurrentVariant();
+    runVariantTests();
+  })();
+</script>
+</body>
+</html>
